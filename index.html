@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyFlow Temperature Converter</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef3c7 100%);
+            overflow-x: hidden;
+        }
+        
+        /* Light frosted-glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.04);
+        }
+
+        .glass-inner {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* --- CSS background drifting animations --- */
+        @keyframes drift {
+            0% {
+                transform: translateX(110vw);
+            }
+            100% {
+                transform: translateX(-30vw);
+            }
+        }
+
+        @keyframes bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes rain-fall {
+            0% { transform: translateY(-20px) rotate(15deg); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(120px) rotate(15deg); opacity: 0; }
+        }
+
+        .animate-drift-slow {
+            animation: drift 50s linear infinite;
+        }
+
+        .animate-drift-medium {
+            animation: drift 35s linear infinite;
+        }
+
+        .animate-drift-fast {
+            animation: drift 22s linear infinite;
+        }
+
+        .animate-bob {
+            animation: bob 6s ease-in-out infinite;
+        }
+
+        /* Raindrop styling */
+        .rain-drop {
+            width: 2px;
+            height: 15px;
+            background: linear-gradient(transparent, #38bdf8);
+            position: absolute;
+            animation: rain-fall 1.5s linear infinite;
+        }
+
+        .temperature-glow {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between p-4 md:p-8 relative">
+
+    <!-- Drifting Weather Elements Layer (HTML & CSS Background) -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        
+        <!-- Animated Golden Sun -->
+        <div class="absolute top-[12%] left-0 animate-drift-slow animate-bob">
+            <svg class="w-24 h-24 filter drop-shadow-[0_0_15px_rgba(245,158,11,0.4)]" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="22" fill="#fbbf24" />
+                <!-- Rays -->
+                <path d="M50,10 L50,20 M50,80 L50,90 M10,50 L20,50 M80,50 L90,50 M22,22 L29,29 M71,71 L78,78 M22,78 L29,71 M71,22 L78,29" 
+                      stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <!-- Fluffy Drifting Clouds -->
+        <div class="absolute top-[35%] left-0 animate-drift-medium" style="animation-delay: -10s;">
+            <svg class="w-32 h-20 fill-white/80 filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.05)]" viewBox="0 0 100 100">
+                <path d="M20,60 a15,15 0 0,1 15,-15 a15,15 0 0,1 25,-8 a15,15 0 0,1 25,12 a15,15 0 0,1 5,11 a15,15 0 0,1 -15,15 L20,75 a15,15 0 0,1 -0,-15 z" />
+            </svg>
+        </div>
+
+        <div class="absolute top-[8%] left-0 animate-drift-fast" style="animation-delay: -5s;">
+            <svg class="w-24 h-16 fill-white/60 filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.03)]" viewBox="0 0 100 100">
+                <path d="M20,60 a15,15 0 0,1 15,-15 a15,15 0 0,1 25,-8 a15,15 0 0,1 25,12 a15,15 0 0,1 5,11 a15,15 0 0,1 -15,15 L20,75 a15,15 0 0,1 -0,-15 z" />
+            </svg>
+        </div>
+
+        <!-- Rain Cloud drifting with Raindrops inside -->
+        <div class="absolute top-[60%] left-0 animate-drift-medium" style="animation-delay: -18s;">
+            <div class="relative">
+                <!-- Grey Rain Cloud -->
+                <svg class="w-28 h-18 fill-slate-300/70" viewBox="0 0 100 100">
+                    <path d="M20,60 a15,15 0 0,1 15,-15 a15,15 0 0,1 25,-8 a15,15 0 0,1 25,12 a15,15 0 0,1 5,11 a15,15 0 0,1 -15,15 L20,75 a15,15 0 0,1 -0,-15 z" />
+                </svg>
+                <!-- Dripping Raindrops -->
+                <div class="rain-drop" style="left: 30px; top: 50px; animation-delay: 0.1s;"></div>
+                <div class="rain-drop" style="left: 45px; top: 52px; animation-delay: 0.5s;"></div>
+                <div class="rain-drop" style="left: 60px; top: 48px; animation-delay: 0.3s;"></div>
+                <div class="rain-drop" style="left: 75px; top: 54px; animation-delay: 0.8s;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Header Section -->
+    <header class="max-w-4xl w-full mx-auto text-center py-4 relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/60 border border-white text-xs font-semibold text-sky-600 mb-3 shadow-sm">
+            <i class="fa-solid fa-cloud-sun-rain"></i> Portfolio Internship Edition
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-800">
+            SkyFlow <span class="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">Converter</span>
+        </h1>
+        <p class="text-slate-600 text-xs md:text-sm mt-1 font-medium">A responsive, light-ambient multi-scale temperature tool</p>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-4xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 my-auto items-start relative z-10">
+        
+        <!-- Interactive Converter Card (7 Cols) -->
+        <section class="lg:col-span-7 glass rounded-3xl p-6 md:p-8 relative overflow-hidden">
+            <!-- Decorative light source -->
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-sky-200/40 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 space-y-6">
+                <!-- Unit Switcher Header -->
+                <div class="flex items-center justify-between border-b border-slate-200/80 pb-4">
+                    <span class="text-xs font-bold tracking-wider uppercase text-slate-500">Calculator Interface</span>
+                    <button onclick="resetForm()" class="text-xs flex items-center gap-1.5 text-slate-500 hover:text-rose-500 transition-colors font-semibold">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                    </button>
+                </div>
+
+                <!-- Input Field & From-Unit -->
+                <div class="space-y-2">
+                    <label for="tempInput" class="block text-sm font-semibold text-slate-700">Enter Temperature</label>
+                    <div class="relative rounded-2xl bg-white/80 border border-slate-200 focus-within:border-sky-500 focus-within:ring-4 focus-within:ring-sky-500/15 transition-all flex items-center p-1 shadow-sm">
+                        <input 
+                            type="text" 
+                            id="tempInput" 
+                            placeholder="e.g. 98.6 or -40" 
+                            class="w-full bg-transparent border-0 px-4 py-3.5 text-lg md:text-xl font-semibold text-slate-800 focus:outline-none placeholder-slate-400"
+                            oninput="validateInput()"
+                            autocomplete="off"
+                        >
+                        <div class="flex items-center gap-1 pr-2">
+                            <span id="validationIcon" class="text-slate-400 transition-all text-sm mr-1">
+                                <i class="fa-solid fa-keyboard"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Custom Validation Message Box -->
+                    <p id="errorMessage" class="text-xs text-rose-600 hidden flex items-center gap-1.5 mt-1.5 bg-rose-500/5 border border-rose-200 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Please enter a valid number (negative and decimal values are allowed).</span>
+                    </p>
+                </div>
+
+                <!-- From & To Unit Selection Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-9 gap-4 items-center">
+                    <!-- From Unit -->
+                    <div class="md:col-span-4 space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700">From Unit</label>
+                        <select id="fromUnit" onchange="autoAdjustUnits('from')" class="w-full bg-white/80 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-slate-700 font-medium cursor-pointer shadow-sm">
+                            <option value="C" selected>Celsius (°C)</option>
+                            <option value="F">Fahrenheit (°F)</option>
+                            <option value="K">Kelvin (K)</option>
+                        </select>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <div class="md:col-span-1 flex justify-center pt-2 md:pt-6">
+                        <button onclick="swapUnits()" type="button" class="bg-white hover:bg-slate-50 text-slate-600 hover:text-sky-600 border border-slate-200 w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-md" title="Swap Units">
+                            <i class="fa-solid fa-arrows-rotate rotate-90 md:rotate-0"></i>
+                        </button>
+                    </div>
+
+                    <!-- To Unit -->
+                    <div class="md:col-span-4 space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700">To Unit</label>
+                        <select id="toUnit" onchange="autoAdjustUnits('to')" class="w-full bg-white/80 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-slate-700 font-medium cursor-pointer shadow-sm">
+                            <option value="C">Celsius (°C)</option>
+                            <option value="F" selected>Fahrenheit (°F)</option>
+                            <option value="K">Kelvin (K)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Convert Action Button -->
+                <button 
+                    onclick="performConversion()" 
+                    id="convertBtn"
+                    class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-semibold py-4 px-6 rounded-2xl shadow-lg shadow-sky-500/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-base"
+                >
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Convert Temperature
+                </button>
+
+                <!-- Ultimate Interactive Result Box -->
+                <div id="resultCard" class="hidden glass-inner rounded-2xl p-6 relative overflow-hidden temperature-glow shadow-sm">
+                    <!-- Absolute glowing visual based on temperature intensity -->
+                    <div id="tempGlowEffect" class="absolute inset-0 opacity-20 pointer-events-none transition-all duration-500"></div>
+
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="text-center md:text-left">
+                            <p class="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Converted Output</p>
+                            <div class="flex items-baseline justify-center md:justify-start gap-2 mt-1">
+                                <span id="convertedValue" class="text-4xl md:text-5xl font-black text-slate-800">0</span>
+                                <span id="convertedUnit" class="text-xl md:text-2xl font-bold text-sky-600">°F</span>
+                            </div>
+                            <p id="formulaText" class="text-xs text-slate-500 mt-2 italic font-mono"></p>
+                        </div>
+                        
+                        <!-- Visual thermal icon badge -->
+                        <div id="thermalBadge" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all duration-500 bg-white text-sky-500 shadow-sm">
+                            <i class="fa-solid fa-temperature-half"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Sidebar Panel: History & Quick Reference (5 Cols) -->
+        <section class="lg:col-span-5 space-y-6">
+            
+            <!-- Quick Reference Card -->
+            <div class="glass rounded-3xl p-6 shadow-xl">
+                <h3 class="text-xs font-bold tracking-wider uppercase text-slate-500 border-b border-slate-200/80 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-sky-500"></i> Environmental Milestones
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs bg-white/40 p-2.5 rounded-xl border border-white shadow-sm">
+                        <span class="text-slate-600 font-medium">Absolute Zero</span>
+                        <span class="font-mono text-slate-700 font-semibold">-273.15 °C <span class="text-indigo-600">/ 0 K</span></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-white/40 p-2.5 rounded-xl border border-white shadow-sm">
+                        <span class="text-slate-600 font-medium">Water Freezes</span>
+                        <span class="font-mono text-slate-700 font-semibold">0 °C <span class="text-sky-600">/ 32 °F</span></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-white/40 p-2.5 rounded-xl border border-white shadow-sm">
+                        <span class="text-slate-600 font-medium">Room Temp (Avg)</span>
+                        <span class="font-mono text-slate-700 font-semibold">21 °C <span class="text-emerald-600">/ 69.8 °F</span></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-white/40 p-2.5 rounded-xl border border-white shadow-sm">
+                        <span class="text-slate-600 font-medium">Human Body Temp</span>
+                        <span class="font-mono text-slate-700 font-semibold">37 °C <span class="text-amber-600">/ 98.6 °F</span></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-white/40 p-2.5 rounded-xl border border-white shadow-sm">
+                        <span class="text-slate-600 font-medium">Water Boils</span>
+                        <span class="font-mono text-slate-700 font-semibold">100 °C <span class="text-rose-600">/ 212 °F</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Conversion History -->
+            <div class="glass rounded-3xl p-6 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-200/80 pb-3 mb-4">
+                    <h3 class="text-xs font-bold tracking-wider uppercase text-slate-500 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-sky-500"></i> Conversion Log
+                    </h3>
+                    <button id="clearHistoryBtn" onclick="clearHistory()" class="text-[10px] text-slate-500 hover:text-rose-500 transition-colors uppercase font-bold hidden">
+                        Clear Log
+                    </button>
+                </div>
+                <!-- Log List Container -->
+                <div id="historyContainer" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                    <div id="noHistoryMsg" class="text-center py-6 text-slate-400 text-xs italic flex flex-col items-center gap-2">
+                        <i class="fa-regular fa-folder-open text-lg"></i>
+                        <span>No conversions performed yet.</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto text-center pt-8 border-t border-slate-200/80 text-xs text-slate-400 font-medium relative z-10">
+        <p>© 2026 SkyFlow Converter. Engineered for elegance, accessibility, and high precision.</p>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        // Store session history in memory
+        let conversionHistory = [];
+
+        // Simple validation logic to verify whether the input represents a proper decimal number
+        function validateInput() {
+            const inputVal = document.getElementById('tempInput').value.trim();
+            const validationIcon = document.getElementById('validationIcon');
+            const errorMsg = document.getElementById('errorMessage');
+
+            // If input is completely empty, reset classes nicely
+            if (inputVal === "") {
+                validationIcon.innerHTML = `<i class="fa-solid fa-keyboard text-slate-400"></i>`;
+                errorMsg.classList.add('hidden');
+                return false;
+            }
+
+            // Regex allows optional leading sign, optional decimals, but must contain a digit
+            const numberRegex = /^-?\d*\.?\d+$/;
+            const isValid = numberRegex.test(inputVal);
+
+            if (isValid) {
+                // Success State green indicators
+                validationIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i>`;
+                errorMsg.classList.add('hidden');
+                return true;
+            } else {
+                // Error State red indicators
+                validationIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-500"></i>`;
+                errorMsg.classList.remove('hidden');
+                return false;
+            }
+        }
+
+        // Prevent picking identical unit options during source change
+        function autoAdjustUnits(changedSelect) {
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+
+            if (fromUnit.value === toUnit.value) {
+                if (changedSelect === 'from') {
+                    // Shift to selection to a different fallback index
+                    toUnit.value = (fromUnit.value === 'C') ? 'F' : 'C';
+                } else {
+                    fromUnit.value = (toUnit.value === 'C') ? 'F' : 'C';
+                }
+            }
+        }
+
+        // Swap unit options and recalculate conversion dynamically
+        function swapUnits() {
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            
+            const tempVal = fromUnit.value;
+            fromUnit.value = toUnit.value;
+            toUnit.value = tempVal;
+
+            if (validateInput()) {
+                performConversion();
+            }
+        }
+
+        // Main algorithm to translate between scales
+        function performConversion() {
+            // First run full validation
+            const isValidInput = validateInput();
+            if (!isValidInput) {
+                // Focus on input if invalid
+                document.getElementById('tempInput').focus();
+                return;
+            }
+
+            const rawVal = parseFloat(document.getElementById('tempInput').value.trim());
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+
+            let resultVal;
+            let formulaStr = "";
+
+            // Celsius Conversions
+            if (from === 'C') {
+                if (to === 'F') {
+                    resultVal = (rawVal * 9/5) + 32;
+                    formulaStr = `(${rawVal}°C × 9/5) + 32 = ${resultVal.toFixed(2)}°F`;
+                } else if (to === 'K') {
+                    resultVal = rawVal + 273.15;
+                    formulaStr = `${rawVal}°C + 273.15 = ${resultVal.toFixed(2)}K`;
+                }
+            }
+            // Fahrenheit Conversions
+            else if (from === 'F') {
+                if (to === 'C') {
+                    resultVal = (rawVal - 32) * 5/9;
+                    formulaStr = `(${rawVal}°F - 32) × 5/9 = ${resultVal.toFixed(2)}°C`;
+                } else if (to === 'K') {
+                    resultVal = ((rawVal - 32) * 5/9) + 273.15;
+                    formulaStr = `((${rawVal}°F - 32) × 5/9) + 273.15 = ${resultVal.toFixed(2)}K`;
+                }
+            }
+            // Kelvin Conversions
+            else if (from === 'K') {
+                // Validate Absolute Zero limit check for Kelvin boundary
+                if (rawVal < 0) {
+                    const validationIcon = document.getElementById('validationIcon');
+                    const errorMsg = document.getElementById('errorMessage');
+                    validationIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-500"></i>`;
+                    errorMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Kelvin cannot be negative (Absolute Zero limit is 0 K).</span>`;
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (to === 'C') {
+                    resultVal = rawVal - 273.15;
+                    formulaStr = `${rawVal}K - 273.15 = ${resultVal.toFixed(2)}°C`;
+                } else if (to === 'F') {
+                    resultVal = ((rawVal - 273.15) * 9/5) + 32;
+                    formulaStr = `((${rawVal}K - 273.15) × 9/5) + 32 = ${resultVal.toFixed(2)}°F`;
+                }
+            }
+
+            // Standardize decimal display places
+            const formattedResult = resultVal % 1 === 0 ? resultVal.toFixed(0) : resultVal.toFixed(2);
+            const unitLabel = to === 'K' ? 'K' : `°${to}`;
+
+            // Reveal Result Container
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.remove('hidden');
+
+            document.getElementById('convertedValue').innerText = formattedResult;
+            document.getElementById('convertedUnit').innerText = unitLabel;
+            document.getElementById('formulaText').innerText = `Formula used: ${formulaStr}`;
+
+            // Apply Dynamic UI Stylings depending on temperature severity
+            applyThermalAtmosphere(resultVal, to);
+
+            // Log entry creation
+            addHistoryLog(rawVal, from, formattedResult, unitLabel);
+        }
+
+        // Adjust background highlights and badges depending on relative thermal state
+        function applyThermalAtmosphere(value, unit) {
+            // Translate value to representative Celsius index to gauge general warmth level
+            let tempInCelsius = value;
+            if (unit === 'F') {
+                tempInCelsius = (value - 32) * 5/9;
+            } else if (unit === 'K') {
+                tempInCelsius = value - 273.15;
+            }
+
+            const glowEffect = document.getElementById('tempGlowEffect');
+            const thermalBadge = document.getElementById('thermalBadge');
+
+            // Categorize into Freezing, Mild, Warm, or Hot
+            if (tempInCelsius <= 0) {
+                // Freezing - Frosty sky blue glow
+                glowEffect.style.background = 'radial-gradient(circle, rgba(14,165,233,0.3) 0%, rgba(255,255,255,0) 70%)';
+                thermalBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all duration-500 bg-sky-100 text-sky-600 shadow-sm";
+                thermalBadge.innerHTML = `<i class="fa-solid fa-snowflake animate-spin-slow"></i>`;
+            } else if (tempInCelsius > 0 && tempInCelsius <= 24) {
+                // Pleasant / Cool - Emerald Teal glow
+                glowEffect.style.background = 'radial-gradient(circle, rgba(20,184,166,0.25) 0%, rgba(255,255,255,0) 70%)';
+                thermalBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all duration-500 bg-teal-50 text-teal-600 shadow-sm";
+                thermalBadge.innerHTML = `<i class="fa-solid fa-cloud-sun text-teal-500"></i>`;
+            } else if (tempInCelsius > 24 && tempInCelsius <= 38) {
+                // Warm - Sunny Orange glow
+                glowEffect.style.background = 'radial-gradient(circle, rgba(245,158,11,0.25) 0%, rgba(255,255,255,0) 70%)';
+                thermalBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all duration-500 bg-amber-50 text-amber-500 shadow-sm";
+                thermalBadge.innerHTML = `<i class="fa-solid fa-sun text-amber-500"></i>`;
+            } else {
+                // Scorching Hot - Warm Crimson glow
+                glowEffect.style.background = 'radial-gradient(circle, rgba(239,68,68,0.3) 0%, rgba(255,255,255,0) 70%)';
+                thermalBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl transition-all duration-500 bg-rose-50 text-rose-500 shadow-sm";
+                thermalBadge.innerHTML = `<i class="fa-solid fa-fire text-rose-500"></i>`;
+            }
+        }
+
+        // Save translation records into side log feed
+        function addHistoryLog(input, from, output, to) {
+            const fromLabel = from === 'K' ? 'K' : `°${from}`;
+            const logItem = {
+                id: Date.now(),
+                input: input + ' ' + fromLabel,
+                output: output + ' ' + to,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+
+            conversionHistory.unshift(logItem);
+            
+            // Maximum buffer of 5 log records for a clean workspace UI
+            if (conversionHistory.length > 5) {
+                conversionHistory.pop();
+            }
+
+            renderHistoryList();
+        }
+
+        // Refresh HTML components for Log Interface
+        function renderHistoryList() {
+            const container = document.getElementById('historyContainer');
+            const clearBtn = document.getElementById('clearHistoryBtn');
+            
+            if (conversionHistory.length === 0) {
+                container.innerHTML = `
+                    <div id="noHistoryMsg" class="text-center py-6 text-slate-400 text-xs italic flex flex-col items-center gap-2">
+                        <i class="fa-regular fa-folder-open text-lg"></i>
+                        <span>No conversions performed yet.</span>
+                    </div>
+                `;
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            container.innerHTML = conversionHistory.map(item => `
+                <div class="flex items-center justify-between text-xs bg-white/60 hover:bg-white/90 border border-slate-200/50 p-3 rounded-2xl transition-all shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-500">${item.input}</span>
+                        <i class="fa-solid fa-arrow-right text-sky-500 text-[10px]"></i>
+                        <span class="font-bold text-emerald-600">${item.output}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-mono flex items-center gap-1">
+                        <i class="fa-regular fa-clock"></i> ${item.time}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Clean user log records
+        function clearHistory() {
+            conversionHistory = [];
+            renderHistoryList();
+        }
+
+        // Clean slate values
+        function resetForm() {
+            document.getElementById('tempInput').value = "";
+            document.getElementById('fromUnit').value = "C";
+            document.getElementById('toUnit').value = "F";
+            document.getElementById('validationIcon').innerHTML = `<i class="fa-solid fa-keyboard text-slate-400"></i>`;
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+        }
+
+        // Keyboard Event Listener supporting Enter key conversion submissions
+        document.getElementById('tempInput').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                performConversion();
+            }
+        });
+    </script>
+</body>
+</html>
